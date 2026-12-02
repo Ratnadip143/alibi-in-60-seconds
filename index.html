@@ -2,18 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Alibi in 60 Seconds — A multi-level AI detective interrogation game. Cross-examine a Mimic suspect, spot evidence contradictions, and flag the lie before time runs out." />
+  <meta name="theme-color" content="#06080d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Alibi 60s" />
   <title>Alibi in 60 Seconds — Multi-Level AI Interrogation</title>
+
+  <!-- Detective Favicon & Mobile Home-Screen Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f59e0b'/%3E%3Cstop offset='1' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ccircle cx='28' cy='28' r='13' fill='none' stroke='%23fbbf24' stroke-width='4.5'/%3E%3Cline x1='38' y1='38' x2='50' y2='50' stroke='%23fbbf24' stroke-width='5' stroke-linecap='round'/%3E%3Ctext x='28' y='33' font-family='monospace' font-size='13' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E60%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="images/suspect.jpg" />
+
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
-    body {
+    html, body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #06080d;
       color: #e2e8f0;
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
     }
     .mono {
       font-family: 'JetBrains Mono', monospace;
@@ -61,15 +73,27 @@
       background: #334155;
       border-radius: 9999px;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media (max-width: 640px) {
+      #questionInput {
+        font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+      }
+    }
   </style>
 </head>
-<body id="appBody" class="min-h-screen flex flex-col relative overflow-x-hidden selection:bg-amber-500/30">
+<body id="appBody" class="min-h-[100dvh] flex flex-col relative overflow-x-hidden selection:bg-amber-500/30 pb-[env(safe-area-inset-bottom)]">
 
   <!-- Looping Background Theme Music (keep atlasaudio-spy-theme-617610.mp3 in same folder) -->
   <audio id="bgMusic" src="atlasaudio-spy-theme-617610.mp3" loop preload="auto"></audio>
 
   <!-- Instant Splash Screen on Open -->
-  <div id="splashScreen" class="overscroll-contain fixed inset-0 z-[60] flex flex-col items-center justify-center p-6 bg-slate-950 transition-opacity duration-300">
+  <div id="splashScreen" class="overscroll-contain fixed inset-0 z-[60] flex flex-col items-center justify-center p-5 bg-slate-950 transition-opacity duration-300">
     <img
       src="images/room.jpg"
       alt="Noir interrogation room"
@@ -78,8 +102,8 @@
     />
     <div class="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/60 to-slate-950/95 pointer-events-none"></div>
 
-    <div class="relative z-10 flex flex-col items-center text-center max-w-md w-full">
-      <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-2xl shadow-amber-500/20 bg-slate-900 flex items-center justify-center">
+    <div class="relative z-10 flex flex-col items-center text-center max-w-md w-full px-2">
+      <div class="w-40 h-40 sm:w-56 sm:h-56 rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-2xl shadow-amber-500/20 bg-slate-900 flex items-center justify-center">
         <img
           src="images/suspect.jpg"
           alt="Alibi in 60 Seconds"
@@ -88,13 +112,13 @@
         />
       </div>
 
-      <h2 class="mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">ALIBI IN 60 SECONDS</h2>
+      <h2 class="mt-4 sm:mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">ALIBI IN 60 SECONDS</h2>
       <p class="mt-1 text-xs sm:text-sm text-amber-300/90 font-medium">One Mission • One Mimic • One Deadline</p>
 
       <button
         id="splashPlayBtn"
         type="button"
-        class="mt-6 w-64 py-3.5 px-6 rounded-lg bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-base tracking-wide uppercase shadow-xl shadow-amber-500/25 flex items-center justify-center gap-3 transition transform hover:scale-[1.02] active:scale-[0.98]"
+        class="mt-5 sm:mt-6 w-full max-w-[260px] min-h-[48px] py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-base tracking-wide uppercase shadow-xl shadow-amber-500/25 flex items-center justify-center gap-3 transition transform hover:scale-[1.02] active:scale-[0.98]"
       >
         <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
         <span>Play</span>
@@ -115,33 +139,33 @@
   </div>
 
   <!-- Top Command Bar -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
-    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/20 to-rose-500/20 border border-amber-400/40 flex items-center justify-center text-xl shadow-lg shadow-amber-500/10">
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-amber-400/20 to-rose-500/20 border border-amber-400/40 flex items-center justify-center text-lg sm:text-xl shadow-lg shadow-amber-500/10">
           🕵️
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">ALIBI IN 60 SECONDS</h1>
-            <span id="levelBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">ALIBI IN 60 SECONDS</h1>
+            <span id="levelBadge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
               Level 1A
             </span>
           </div>
-          <p class="text-xs text-slate-400">3 Main Levels • 6 Sub-Levels • Stage Fail Chances</p>
+          <p class="hidden sm:block text-xs text-slate-400">3 Main Levels • 6 Sub-Levels • Stage Fail Chances</p>
         </div>
       </div>
 
-      <!-- Score HUD + Controls -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="scoreboardBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 hover:border-amber-400 text-xs font-bold text-amber-300 transition flex items-center gap-2 shadow">
-          <span>🏆 <span id="totalScoreHud" class="mono">0</span> pts</span>
-          <span class="text-slate-500">|</span>
+      <!-- Score HUD + Controls (Mobile & Desktop Friendly) -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
+        <button id="scoreboardBtn" type="button" class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 hover:border-amber-400 text-[11px] sm:text-xs font-bold text-amber-300 transition flex items-center gap-1.5 sm:gap-2 shadow">
+          <span>🏆 <span id="totalScoreHud" class="mono">0</span></span>
+          <span class="text-slate-600">|</span>
           <span class="text-emerald-300">Best: <span id="bestScoreHud" class="mono">0</span></span>
-          <span id="streakHud" class="hidden sm:inline text-orange-400">🔥 0x</span>
+          <span id="streakHud" class="text-orange-400">🔥 0x</span>
         </button>
 
-        <select id="caseSelect" aria-label="Select Stage" class="bg-slate-900/90 border border-slate-700 text-slate-200 text-xs sm:text-sm rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-500">
+        <select id="caseSelect" aria-label="Select Stage" class="min-h-[36px] bg-slate-900/90 border border-slate-700 text-slate-200 text-[11px] sm:text-sm rounded-lg px-2 sm:px-2.5 py-1.5 focus:outline-none focus:border-amber-500 max-w-[145px] sm:max-w-none">
           <option value="0">1A: Vault Blackout</option>
           <option value="1">1B: Lab 39-101 Breach</option>
           <option value="2">2A: Midnight Express</option>
@@ -150,34 +174,36 @@
           <option value="5">3B: The Final Mimic</option>
         </select>
 
-        <button id="rulesBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 hover:border-amber-500/60 text-xs font-medium text-slate-200 transition">
-          📜 Rules
-        </button>
-        <button id="muteBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-200 transition">
-          🔊 Sound On
-        </button>
-        <button id="apiModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 hover:bg-amber-500/25 text-xs font-bold text-amber-300 transition flex items-center gap-1.5">
-          <span id="apiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="apiBtnText">Connect Live Gemini</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="rulesBtn" type="button" aria-label="Rules" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 hover:border-amber-500/60 text-xs font-medium text-slate-200 transition">
+            📜<span class="hidden md:inline"> Rules</span>
+          </button>
+          <button id="muteBtn" type="button" aria-label="Toggle Sound" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-200 transition">
+            🔊<span class="hidden md:inline"> Sound On</span>
+          </button>
+          <button id="apiModalBtn" type="button" class="min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 hover:bg-amber-500/25 text-[11px] sm:text-xs font-bold text-amber-300 transition flex items-center gap-1.5">
+            <span id="apiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="apiBtnText">Live AI</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Main Level + Sub-Level Stepper Bar -->
+    <!-- Main Level + Sub-Level Stepper Bar (Horizontally Scrollable on Phone) -->
     <div class="border-t border-slate-800/60 bg-slate-950/70">
-      <div id="levelStepper" class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center gap-3 text-[11px]"></div>
+      <div id="levelStepper" class="max-w-6xl mx-auto px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-3 text-[11px] overflow-x-auto no-scrollbar"></div>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
 
     <!-- Left Column: Suspect & Evidence -->
-    <section class="lg:col-span-5 flex flex-col gap-4">
+    <section class="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
       <!-- Suspect Card -->
-      <div class="bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-2xl p-4 shadow-2xl">
-        <div class="flex items-start gap-4">
-          <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden border border-amber-500/40 bg-slate-950 shadow-lg shadow-amber-500/10 flex items-center justify-center">
+      <div class="bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-2xl">
+        <div class="flex items-start gap-3 sm:gap-4">
+          <div class="relative w-20 h-20 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden border border-amber-500/40 bg-slate-950 shadow-lg shadow-amber-500/10 flex items-center justify-center">
             <img
               id="suspectImg"
               src="images/suspect.jpg"
@@ -185,8 +211,8 @@
               onerror="this.style.display='none'"
               class="w-full h-full object-cover"
             />
-            <span id="liveBadge" class="hidden absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-red-600/95 text-[10px] font-bold uppercase tracking-wider text-white shadow">REC</span>
-            <div id="voiceEq" class="hidden absolute bottom-1.5 right-1.5 flex items-end gap-0.5 h-3 px-1.5 py-0.5 rounded bg-slate-950/80">
+            <span id="liveBadge" class="hidden absolute top-1 left-1 px-1.5 py-0.5 rounded bg-red-600/95 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-white shadow">REC</span>
+            <div id="voiceEq" class="hidden absolute bottom-1 right-1 flex items-end gap-0.5 h-3 px-1.5 py-0.5 rounded bg-slate-950/80">
               <span class="w-0.5 h-full bg-amber-400 rounded-full"></span>
               <span class="w-0.5 h-full bg-amber-400 rounded-full"></span>
               <span class="w-0.5 h-full bg-amber-400 rounded-full"></span>
@@ -196,19 +222,19 @@
 
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-2">
-              <span id="suspectTag" class="text-[11px] uppercase tracking-wider font-semibold text-amber-400">Level 1A • Suspect #07</span>
-              <span id="timerDisplay" class="mono text-xl sm:text-2xl font-bold text-white tabular-nums">60.0s</span>
+              <span id="suspectTag" class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-amber-400 truncate">Level 1A • Suspect #07</span>
+              <span id="timerDisplay" class="mono text-lg sm:text-2xl font-bold text-white tabular-nums shrink-0">60.0s</span>
             </div>
-            <h2 id="caseTitle" class="text-base font-bold text-white mt-0.5 truncate">1A: The Vault Blackout</h2>
+            <h2 id="caseTitle" class="text-sm sm:text-base font-bold text-white mt-0.5 truncate">1A: The Vault Blackout</h2>
             <p id="caseSummary" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
 
             <!-- Timer Bar -->
-            <div class="mt-3 h-2 w-full bg-slate-800/90 rounded-full overflow-hidden">
+            <div class="mt-2.5 sm:mt-3 h-2 w-full bg-slate-800/90 rounded-full overflow-hidden">
               <div id="timerBar" class="h-full bg-gradient-to-r from-amber-400 to-amber-300 transition-all duration-100" style="width: 100%"></div>
             </div>
 
             <!-- Suspicion Meter -->
-            <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400">
               <span>Mimic Stress / Slip Risk</span>
               <span id="suspicionLabel" class="mono text-amber-300 font-semibold">0%</span>
             </div>
@@ -225,16 +251,16 @@
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <div class="px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] flex items-center justify-between">
-              <span class="text-slate-300">Stage Chances:</span>
+              <span class="text-slate-300">Chances:</span>
               <span id="chancesLeftBadge" class="mono font-bold text-cyan-300">7 / 7</span>
             </div>
             <div class="px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] flex items-center justify-between">
-              <span class="text-slate-300">Unlock Flag:</span>
+              <span class="text-slate-300">Flag Gate:</span>
               <span id="questionGateBadge" class="mono font-bold text-amber-300">0 / 2</span>
             </div>
           </div>
           <div class="px-3 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] flex items-center justify-between">
-            <span class="text-slate-300 font-medium">Score Required to Unlock Next Stage:</span>
+            <span class="text-slate-300 font-medium">Target Score to Unlock Next:</span>
             <span id="targetScoreBadge" class="mono font-bold text-emerald-300">500 pts</span>
           </div>
         </div>
@@ -251,43 +277,43 @@
         </div>
 
         <!-- Primary Action Controls -->
-        <div class="mt-3.5 flex flex-wrap gap-2">
-          <button id="startBtn" type="button" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/20">
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button id="startBtn" type="button" class="min-h-[44px] py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-amber-500/20">
             Start Stage 1A
           </button>
-          <button id="flagBtn" type="button" disabled class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-sm transition shadow-lg shadow-rose-600/15">
+          <button id="flagBtn" type="button" disabled class="min-h-[44px] py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs sm:text-sm transition shadow-lg shadow-rose-600/15">
             🔒 Ask 2 Qs to Flag
           </button>
         </div>
       </div>
 
       <!-- Evidence Cards -->
-      <div class="bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-2xl p-4 shadow-2xl flex-1">
-        <div class="flex items-center justify-between mb-3">
+      <div class="bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-2xl flex-1">
+        <div class="flex items-center justify-between mb-2.5">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Verified Case Evidence</h3>
-          <span class="text-[11px] text-slate-400">Click to pin • Compare answers</span>
+          <span class="text-[11px] text-slate-400">Tap to pin</span>
         </div>
-        <div id="evidenceList" class="space-y-2.5"></div>
+        <div id="evidenceList" class="space-y-2"></div>
       </div>
     </section>
 
     <!-- Right Column: Interrogation Room Chat -->
-    <section class="lg:col-span-7 flex flex-col bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-2xl shadow-2xl overflow-hidden min-h-[460px] lg:min-h-[600px]">
-      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
-        <div class="flex items-center gap-2">
-          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-          <span id="statusText" class="text-xs font-semibold text-slate-300">Ready — Press Start to begin Stage 1A</span>
+    <section class="lg:col-span-7 flex flex-col bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-2xl shadow-2xl overflow-hidden min-h-[430px] sm:min-h-[500px] lg:min-h-[600px]">
+      <div class="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950/60">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="statusDot" class="w-2.5 h-2.5 shrink-0 rounded-full bg-slate-500"></span>
+          <span id="statusText" class="text-xs font-semibold text-slate-300 truncate">Ready — Press Start to begin Stage 1A</span>
         </div>
-        <div class="flex items-center gap-3">
-          <span id="modeTag" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">Offline Demo</span>
-          <button id="resetBtn" type="button" class="text-xs text-slate-400 hover:text-white underline-offset-2 hover:underline">
-            Reset Stage
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span id="modeTag" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">Offline Demo</span>
+          <button id="resetBtn" type="button" class="text-xs text-slate-400 hover:text-white underline-offset-2 hover:underline py-1">
+            Reset
           </button>
         </div>
       </div>
 
       <!-- Transcript -->
-      <div id="chatLog" class="flex-1 p-4 space-y-3 overflow-y-auto chat-scroll bg-slate-950/35"></div>
+      <div id="chatLog" class="flex-1 p-3.5 sm:p-4 space-y-3 overflow-y-auto chat-scroll bg-slate-950/35 max-h-[42dvh] sm:max-h-none"></div>
 
       <!-- Typing Indicator -->
       <div id="typingRow" class="hidden px-4 py-1.5 text-xs text-amber-300/90 flex items-center gap-2 bg-slate-950/50 border-t border-slate-800/60">
@@ -295,26 +321,27 @@
         <span>Mimic Suspect (Gemini) is formulating an alibi...</span>
       </div>
 
-      <!-- Quick Questions -->
-      <div class="px-4 pt-2.5 pb-2 border-t border-slate-800/80 bg-slate-900/60">
-        <div class="text-[11px] text-slate-400 mb-1.5">Interrogation Questions (Click or type your own):</div>
-        <div id="quickPrompts" class="flex flex-wrap gap-1.5"></div>
+      <!-- Quick Questions (Swipeable on Phone, Wrapped on Desktop) -->
+      <div class="px-3.5 sm:px-4 pt-2.5 pb-2 border-t border-slate-800/80 bg-slate-900/60">
+        <div class="text-[11px] text-slate-400 mb-1.5">Quick Interrogation Prompts (Tap or type below):</div>
+        <div id="quickPrompts" class="flex sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
       <!-- Input Form -->
-      <form id="askForm" class="p-3 bg-slate-950/70 border-t border-slate-800 flex gap-2">
+      <form id="askForm" class="p-2.5 sm:p-3 bg-slate-950/70 border-t border-slate-800 flex gap-2">
         <input
           id="questionInput"
           type="text"
           disabled
+          enterkeyhint="send"
           placeholder="Press Start to question the suspect..."
-          class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50"
+          class="flex-1 min-w-0 min-h-[44px] bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50"
         />
         <button
           id="sendBtn"
           type="submit"
           disabled
-          class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-bold text-sm transition"
+          class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-bold text-sm transition shrink-0"
         >
           Ask
         </button>
@@ -323,15 +350,15 @@
   </main>
 
   <!-- Flag the Lie Modal -->
-  <div id="flagModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl">
-      <h3 class="text-lg font-bold text-white">🚨 Call Out the Contradiction</h3>
+  <div id="flagModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl max-h-[85dvh] overflow-y-auto">
+      <h3 class="text-base sm:text-lg font-bold text-white">🚨 Call Out the Contradiction</h3>
       <p class="text-xs text-slate-300 mt-1">
         Which verified Evidence Card directly proves the suspect lied?
       </p>
-      <div id="flagOptions" class="mt-4 space-y-2.5"></div>
+      <div id="flagOptions" class="mt-3.5 space-y-2.5"></div>
       <div class="mt-4 flex justify-end">
-        <button id="cancelFlagBtn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">
+        <button id="cancelFlagBtn" type="button" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">
           Keep Questioning
         </button>
       </div>
@@ -339,18 +366,18 @@
   </div>
 
   <!-- Verdict Modal -->
-  <div id="verdictModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl text-center">
+  <div id="verdictModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center max-h-[90dvh] overflow-y-auto">
       <div id="verdictIcon" class="text-4xl mb-2">🏆</div>
-      <h3 id="verdictTitle" class="text-xl font-extrabold text-white">Stage Cleared!</h3>
-      <p id="verdictBody" class="text-sm text-slate-300 mt-2 leading-relaxed"></p>
+      <h3 id="verdictTitle" class="text-lg sm:text-xl font-extrabold text-white">Stage Cleared!</h3>
+      <p id="verdictBody" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed"></p>
       <div id="verdictBreakdown" class="mt-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 space-y-1 text-left"></div>
       <div id="verdictScore" class="mt-3 inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 mono text-xs font-bold"></div>
       <div class="mt-5 flex gap-2 justify-center">
-        <button id="replayBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-white">
+        <button id="replayBtn" type="button" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-white">
           Replay Stage
         </button>
-        <button id="nextCaseBtn" type="button" class="hidden px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-sm font-bold text-slate-950">
+        <button id="nextCaseBtn" type="button" class="hidden flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-sm font-bold text-slate-950">
           Next Stage →
         </button>
       </div>
@@ -358,32 +385,32 @@
   </div>
 
   <!-- Scoreboard Modal -->
-  <div id="scoreboardModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl">
+  <div id="scoreboardModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl max-h-[88dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white">🏆 Detective Campaign Scoreboard</h3>
-        <button id="closeScoreboardBtn" type="button" class="text-slate-400 hover:text-white text-sm">✕</button>
+        <button id="closeScoreboardBtn" type="button" class="p-1.5 text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <div class="mt-3 grid grid-cols-3 gap-2 text-center">
         <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
           <div class="text-[10px] uppercase text-slate-400 font-semibold">Total Score</div>
-          <div id="sbTotalScore" class="mono text-lg font-bold text-amber-400">0</div>
+          <div id="sbTotalScore" class="mono text-base sm:text-lg font-bold text-amber-400">0</div>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
           <div class="text-[10px] uppercase text-slate-400 font-semibold">Best Campaign</div>
-          <div id="sbBestScore" class="mono text-lg font-bold text-emerald-400">0</div>
+          <div id="sbBestScore" class="mono text-base sm:text-lg font-bold text-emerald-400">0</div>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-          <div class="text-[10px] uppercase text-slate-400 font-semibold">Stages Cleared</div>
-          <div id="sbCleared" class="mono text-lg font-bold text-white">0 / 6</div>
+          <div class="text-[10px] uppercase text-slate-400 font-semibold">Cleared</div>
+          <div id="sbCleared" class="mono text-base sm:text-lg font-bold text-white">0 / 6</div>
         </div>
       </div>
-      <div id="sbLevelRows" class="mt-4 space-y-2 max-h-64 overflow-y-auto chat-scroll"></div>
-      <div class="mt-4 flex justify-between items-center">
-        <button id="resetCampaignBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-xs font-semibold text-slate-300">
-          Reset Campaign Scores
+      <div id="sbLevelRows" class="mt-3.5 space-y-2 max-h-60 overflow-y-auto chat-scroll"></div>
+      <div class="mt-4 flex justify-between items-center gap-2">
+        <button id="resetCampaignBtn" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-xs font-semibold text-slate-300">
+          Reset Scores
         </button>
-        <button id="doneScoreboardBtn" type="button" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">
+        <button id="doneScoreboardBtn" type="button" class="min-h-[38px] px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">
           Close
         </button>
       </div>
@@ -391,50 +418,50 @@
   </div>
 
   <!-- Point System & Guidelines Modal -->
-  <div id="rulesModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto chat-scroll">
+  <div id="rulesModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl max-h-[88dvh] overflow-y-auto chat-scroll">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-xl">📜</span>
-          <h3 class="text-lg font-extrabold text-white">Point System &amp; Interrogation Rules</h3>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Point System &amp; Rules</h3>
         </div>
-        <button id="closeRulesBtn" type="button" class="text-slate-400 hover:text-white text-sm">✕</button>
+        <button id="closeRulesBtn" type="button" class="p-1.5 text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <p class="text-xs text-slate-300 mt-1.5">
         Solve all <strong>3 Main Levels (6 Sub-Levels)</strong> before the clock hits zero. Sharp questions earn points—careless mistakes deduct them.
       </p>
 
-      <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
+      <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
           <div class="font-bold text-emerald-300 uppercase tracking-wider text-[11px]">✅ How You Earn Points</div>
-          <div class="flex justify-between text-slate-200"><span>Stage Clear Base</span><span class="mono font-bold text-emerald-300">+300 to +1,000</span></div>
+          <div class="flex justify-between text-slate-200"><span>Stage Clear Base</span><span class="mono font-bold text-emerald-300">+300 to +850</span></div>
           <div class="flex justify-between text-slate-200"><span>Time Remaining</span><span class="mono font-bold text-emerald-300">+20 / sec</span></div>
           <div class="flex justify-between text-slate-200"><span>Sharp Questions</span><span class="mono font-bold text-emerald-300">+50 / Q</span></div>
           <div class="flex justify-between text-slate-200"><span>Win Streak</span><span class="mono font-bold text-emerald-300">+150 × streak</span></div>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1.5">
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1.5">
           <div class="font-bold text-rose-300 uppercase tracking-wider text-[11px]">⚠️ Point Deductions</div>
-          <div class="flex justify-between text-slate-200"><span>Stage Fail (Wrong Flag)</span><span class="mono font-bold text-rose-300">-250 pts (-1 chance)</span></div>
+          <div class="flex justify-between text-slate-200"><span>Wrong Flag</span><span class="mono font-bold text-rose-300">-250 pts (-1 chance)</span></div>
           <div class="flex justify-between text-slate-200"><span>Time Runs Out</span><span class="mono font-bold text-rose-300">-150 pts</span></div>
           <div class="flex justify-between text-slate-200"><span>Any Loss</span><span class="mono font-bold text-rose-300">Streak → 0x</span></div>
           <div class="flex justify-between text-slate-200"><span>Missed Target</span><span class="mono font-bold text-rose-300">Next Stage Locked</span></div>
         </div>
       </div>
 
-      <div class="mt-3 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs text-slate-100 leading-relaxed space-y-2">
+      <div class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs text-slate-100 leading-relaxed space-y-2">
         <div>
-          <strong class="text-amber-300">❤️ STAGE FAIL CHANCES (NOT TIED TO QUESTIONS):</strong>
-          <strong>Asking questions never uses up your chances. Instead, each stage gives you fail chances that drop by 1 only when you fail the stage (wrong flag or timeout) — Level 1 (1A &amp; 1B): 7 chances, Level 2 (2A &amp; 2B): 4 chances, Level 3 (3A &amp; 3B): 2 chances.</strong>
+          <strong class="text-amber-300">❤️ STAGE FAIL CHANCES:</strong>
+          <strong>Asking questions never uses up your chances. Fail chances drop by 1 only if you fail the stage — Level 1: 7 chances, Level 2: 4 chances, Level 3: 2 chances.</strong>
         </div>
         <div>
-          <strong class="text-emerald-300">🎯 LEVEL UNLOCK &amp; COOLDOWN LOCK TIMER:</strong>
-          <strong>Every stage stays locked until you solve it AND hit its target score (1A: 500, 1B: 650, 2A: 800, 2B: 950, 3A: 1,100, 3B: 1,300 pts). Asking questions never reduces Stage Chances—only failing a stage reduces Stage Chances by 1; when Stage Chances hit 0, the stage locks for 8 hrs (×2 per level &amp; lockout) with a live countdown timer.</strong>
+          <strong class="text-emerald-300">🎯 UNLOCK &amp; COOLDOWN TIMER:</strong>
+          <strong>Hit each stage's target score (1A: 500, 1B: 650, 2A: 800, 2B: 950, 3A: 1,100, 3B: 1,300 pts) to unlock the next stage. If Stage Chances hit 0, the stage locks for 8 hrs (×2 per level &amp; lockout).</strong>
         </div>
       </div>
 
       <div class="mt-4 flex justify-end">
-        <button id="acceptRulesBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-bold transition shadow-lg shadow-amber-500/20">
+        <button id="acceptRulesBtn" type="button" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 text-xs sm:text-sm font-bold transition shadow-lg shadow-amber-500/20">
           Got It — Enter Interrogation
         </button>
       </div>
@@ -442,11 +469,11 @@
   </div>
 
   <!-- Live Gemini API Settings Modal -->
-  <div id="apiModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+  <div id="apiModal" class="overscroll-contain hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white">⚡ Connect Live Gemini Suspect</h3>
-        <button id="closeApiModalBtn" type="button" class="text-slate-400 hover:text-white text-sm">✕</button>
+        <button id="closeApiModalBtn" type="button" class="p-1.5 text-slate-400 hover:text-white text-sm">✕</button>
       </div>
       <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
         Paste a Google Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-amber-400 underline hover:text-amber-300">Google AI Studio</a> to make <span class="mono text-amber-300">gemini-2.5-flash</span> improvise every suspect answer and micro-tell live across all 6 stages.
@@ -455,20 +482,20 @@
         id="apiKeyInput"
         type="password"
         placeholder="Paste Gemini API Key (AIza...)"
-        class="mt-3 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"
+        class="mt-3 w-full min-h-[44px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500"
       />
       <div id="apiTestStatus" class="text-xs mt-2 min-h-[18px] text-slate-400">
         Key is stored only in your browser session.
       </div>
       <div class="mt-4 flex flex-wrap justify-between gap-2">
-        <button id="testApiBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-cyan-500/30">
-          Test Live Key
+        <button id="testApiBtn" type="button" class="min-h-[40px] px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-cyan-500/30">
+          Test Key
         </button>
         <div class="flex gap-2">
-          <button id="clearApiBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
-            Offline Mode
+          <button id="clearApiBtn" type="button" class="min-h-[40px] px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
+            Offline
           </button>
-          <button id="saveApiBtn" type="button" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">
+          <button id="saveApiBtn" type="button" class="min-h-[40px] px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">
             Save &amp; Go Live
           </button>
         </div>
@@ -877,10 +904,10 @@
 
       MAIN_LEVELS.forEach((ml) => {
         const group = document.createElement("div");
-        group.className = "flex items-center gap-1.5 bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-1";
+        group.className = "shrink-0 flex items-center gap-1.5 bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-1";
 
         const label = document.createElement("span");
-        label.className = "text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5";
+        label.className = "text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5 whitespace-nowrap";
         label.textContent = `${ml.name} (${ml.maxQuestions} Chances)`;
         group.appendChild(label);
 
@@ -954,16 +981,16 @@
     function updateApiBadge() {
       if (state.apiKey) {
         apiDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-        apiBtnText.textContent = "Gemini Live ON";
-        apiModalBtn.className = "px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/50 hover:bg-emerald-500/25 text-xs font-bold text-emerald-300 transition flex items-center gap-1.5";
+        apiBtnText.textContent = "Gemini ON";
+        apiModalBtn.className = "min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/50 hover:bg-emerald-500/25 text-[11px] sm:text-xs font-bold text-emerald-300 transition flex items-center gap-1.5";
         modeTag.textContent = "Live Gemini 2.5";
-        modeTag.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold";
+        modeTag.className = "text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold";
       } else {
         apiDot.className = "w-2 h-2 rounded-full bg-amber-400";
-        apiBtnText.textContent = "Connect Live Gemini";
-        apiModalBtn.className = "px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 hover:bg-amber-500/25 text-xs font-bold text-amber-300 transition flex items-center gap-1.5";
+        apiBtnText.textContent = "Live AI";
+        apiModalBtn.className = "min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 hover:bg-amber-500/25 text-[11px] sm:text-xs font-bold text-amber-300 transition flex items-center gap-1.5";
         modeTag.textContent = "Offline Demo";
-        modeTag.className = "text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium";
+        modeTag.className = "text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-medium";
       }
     }
 
@@ -980,8 +1007,8 @@
       } else {
         const bubble = document.createElement("div");
         bubble.className = isPlayer
-          ? "max-w-[84%] rounded-2xl rounded-br-sm px-3.5 py-2.5 bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 text-sm font-medium shadow-md"
-          : "max-w-[84%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 bg-slate-800/95 border border-slate-700 text-slate-100 text-sm shadow-md";
+          ? "max-w-[86%] sm:max-w-[84%] rounded-2xl rounded-br-sm px-3.5 py-2.5 bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 text-sm font-medium shadow-md"
+          : "max-w-[86%] sm:max-w-[84%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 bg-slate-800/95 border border-slate-700 text-slate-100 text-sm shadow-md";
         const tag = document.createElement("div");
         tag.className = `text-[10px] uppercase tracking-wider font-bold mb-0.5 ${isPlayer ? "text-slate-900/75" : "text-amber-400"}`;
         tag.textContent = isPlayer ? "Detective (You)" : CASES[state.caseIdx].suspectName;
@@ -1027,9 +1054,9 @@
         const card = document.createElement("button");
         card.type = "button";
         card.className = pinned
-          ? "w-full text-left p-3 rounded-xl bg-amber-500/15 border border-amber-400/70 transition shadow-md shadow-amber-500/10"
-          : "w-full text-left p-3 rounded-xl bg-slate-950/70 hover:bg-slate-950 border border-slate-800 hover:border-slate-600 transition";
-        card.innerHTML = `<div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Evidence #${i + 1}: ${ev.label}</span><span class="text-[10px] ${pinned ? "text-amber-300 font-semibold" : "text-slate-500"}">${pinned ? "★ Highlighted" : "Pin"}</span></div><div class="text-xs text-slate-200 mt-1 leading-relaxed">${ev.text}</div>`;
+          ? "w-full text-left p-2.5 sm:p-3 rounded-xl bg-amber-500/15 border border-amber-400/70 transition shadow-md shadow-amber-500/10"
+          : "w-full text-left p-2.5 sm:p-3 rounded-xl bg-slate-950/70 hover:bg-slate-950 border border-slate-800 hover:border-slate-600 transition";
+        card.innerHTML = `<div class="flex items-center justify-between"><span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Evidence #${i + 1}: ${ev.label}</span><span class="text-[10px] ${pinned ? "text-amber-300 font-semibold" : "text-slate-500"}">${pinned ? "★ Pinned" : "Pin"}</span></div><div class="text-xs text-slate-200 mt-1 leading-relaxed">${ev.text}</div>`;
         card.addEventListener("click", () => {
           if (state.pinnedEvidence.has(i)) state.pinnedEvidence.delete(i);
           else state.pinnedEvidence.add(i);
@@ -1057,7 +1084,7 @@
       caseTitle.textContent = c.title;
       caseSummary.textContent = c.summary;
       timerDisplay.textContent = `${c.duration.toFixed(1)}s`;
-      timerDisplay.className = "mono text-xl sm:text-2xl font-bold text-white tabular-nums";
+      timerDisplay.className = "mono text-lg sm:text-2xl font-bold text-white tabular-nums shrink-0";
       timerBar.style.width = "100%";
       timerBar.className = "h-full bg-gradient-to-r from-amber-400 to-amber-300 transition-all duration-100";
       suspicionLabel.textContent = "0%";
@@ -1066,7 +1093,7 @@
 
       liveBadge.classList.add("hidden");
       typingRow.classList.add("hidden");
-      statusDot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+      statusDot.className = "w-2.5 h-2.5 shrink-0 rounded-full bg-slate-500";
       statusText.textContent = `Ready — Review evidence & start Stage ${c.code}`;
 
       startBtn.disabled = false;
@@ -1086,7 +1113,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.disabled = true;
-        btn.className = "quick-q px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-40 text-[11px] text-slate-200 border border-slate-700 transition";
+        btn.className = "quick-q shrink-0 sm:shrink min-h-[34px] px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 disabled:opacity-40 text-[11px] text-slate-200 border border-slate-700 transition whitespace-nowrap sm:whitespace-normal text-left";
         btn.textContent = q;
         btn.addEventListener("click", () => handleQuestion(q));
         quickPrompts.appendChild(btn);
@@ -1120,7 +1147,7 @@
       updateQuestionGate();
 
       liveBadge.classList.remove("hidden");
-      statusDot.className = "w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse";
+      statusDot.className = "w-2.5 h-2.5 shrink-0 rounded-full bg-red-500 animate-pulse";
       statusText.textContent = `Stage ${c.code} Live — ${getChancesLeft()} / ${c.maxQuestions} chances left!`;
 
       chatLog.innerHTML = "";
@@ -1143,7 +1170,7 @@
 
         if (state.timeLeft <= 12) {
           appBody.classList.add("danger-vignette");
-          timerDisplay.className = "mono text-xl sm:text-2xl font-bold text-rose-400 tabular-nums";
+          timerDisplay.className = "mono text-lg sm:text-2xl font-bold text-rose-400 tabular-nums shrink-0";
           timerBar.className = "h-full bg-rose-500 transition-all duration-100";
         }
 
@@ -1296,7 +1323,7 @@ Return strict JSON only: {"reply":"<1-2 sentence spoken line>","stress":<integer
       sendBtn.disabled = true;
       document.querySelectorAll(".quick-q").forEach((b) => (b.disabled = true));
       liveBadge.classList.add("hidden");
-      statusDot.className = `w-2.5 h-2.5 rounded-full ${won ? "bg-emerald-400" : "bg-rose-500"}`;
+      statusDot.className = `w-2.5 h-2.5 shrink-0 rounded-full ${won ? "bg-emerald-400" : "bg-rose-500"}`;
       statusText.textContent = won ? `Stage ${c.code} Cleared!` : "Mimic Escaped!";
 
       let pts = 0;
@@ -1403,8 +1430,8 @@ Return strict JSON only: {"reply":"<1-2 sentence spoken line>","stress":<integer
         ? `${message} Replay faster to reach ${c.targetScore} pts and unlock Stage ${nextCode}.`
         : message;
       verdictScore.textContent = won
-        ? `Stage Score: ${pts} pts • Campaign Total: ${state.totalScore.toLocaleString()} pts`
-        : `Deducted: -${deduction} pts • Campaign Total: ${state.totalScore.toLocaleString()} pts`;
+        ? `Stage Score: ${pts} pts • Total: ${state.totalScore.toLocaleString()} pts`
+        : `Deducted: -${deduction} pts • Total: ${state.totalScore.toLocaleString()} pts`;
       verdictModal.classList.remove("hidden"); syncBodyScrollLock();
     }
 
@@ -1519,7 +1546,9 @@ Return strict JSON only: {"reply":"<1-2 sentence spoken line>","stress":<integer
 
     muteBtn.addEventListener("click", () => {
       state.muted = !state.muted;
-      muteBtn.textContent = state.muted ? "🔇 Muted" : "🔊 Sound On";
+      muteBtn.innerHTML = state.muted
+        ? '🔇<span class="hidden md:inline"> Muted</span>'
+        : '🔊<span class="hidden md:inline"> Sound On</span>';
       if (bgMusic) {
         if (state.muted) bgMusic.pause();
         else startBgMusic();
