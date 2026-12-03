@@ -2,9 +2,11 @@
 
 # 🕵️‍♂️ Alibi in 60 Seconds
 
-**A High-Stakes AI Detective & Interrogation Browser Game**
+**One Suspect • Sixty Seconds • Zero Room for Mistakes**
 
+[![Play Live](https://img.shields.io/badge/Play_Live-alibi--in--60--seconds.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://alibi-in-60-seconds.vercel.app/)
 [![GitHub](https://img.shields.io/badge/GitHub-Ratnadip143-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ratnadip143/alibi-in-60-seconds)
+[![Tribute to Gemini 4 Hydrogen](https://img.shields.io/badge/Tribute_to-Gemini_4_Hydrogen-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)]()
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)]()
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)]()
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)]()
@@ -12,30 +14,46 @@
 
 </div>
 
----
-
-## ✨ Overview
-
-**Alibi in 60 Seconds** is a fast-paced, single-page interactive interrogation game where you step into the shoes of a detective racing against a 60-second clock. Question the suspect, spot contradictions in their story, and **Flag the Lie** before time runs out!
+> **✨ Built as a Special Tribute to Gemini 4 Hydrogen**  
+> Created as a small nod to the release of **Gemini 4 Hydrogen** — bringing fast, conversational AI reasoning straight into the interrogation room.
 
 ---
 
-## 🎮 Key Features
+## 📁 Case File Overview
 
-- **⏱️ 60-Second Countdown Pressure** — Every question counts as the timer ticks down in real time.
-- **💬 Smart Interrogation & Quick Prompts** — Ask custom questions or use rapid-fire detective prompts to test the suspect's alibi.
-- **🤖 Live AI Suspect Mode (Optional)** — Plug in a Gemini API key for dynamic, unscripted suspect responses—or play completely offline with built-in responses.
-- **🚨 Flag the Lie Mechanic** — Pinpoint the exact contradiction in the suspect's testimony to crack the case.
-- **🎵 Immersive Noir Atmosphere** — Custom visual assets (`images/`) paired with a background spy soundtrack (`atlasaudio-spy-theme-617610.mp3`).
+**Alibi in 60 Seconds** drops you straight into a dimly lit interrogation room with a ticking clock. As the lead detective, you have just **one minute** to grill the suspect, spot inconsistencies in their alibi, and expose the truth before they walk free.
+
+🎮 **Play Now:** [https://alibi-in-60-seconds.vercel.app/](https://alibi-in-60-seconds.vercel.app/)
 
 ---
 
-## 📂 Project Structure
+## 🎯 How It Plays
+
+1. **⏳ Beat the 60-Second Clock** — The countdown starts the moment interrogation begins; every second matters.
+2. **🗣️ Interrogate & Cross-Examine** — Fire off rapid detective prompts or type your own custom questions to press the suspect.
+3. **🧠 AI-Powered or Offline Mode** — Connect a Gemini API key for unscripted, dynamic suspect replies powered by Gemini, or play instantly offline with built-in responses.
+4. **🚨 Flag the Lie** — Catch the contradiction in their story and lock in your accusation before time expires.
+5. **🎧 Immersive Spy Noir Sound & Visuals** — Custom detective artwork (`images/`) paired with a suspenseful spy theme (`atlasaudio-spy-theme-617610.mp3`).
+
+---
+
+## 🛠️ Built With
+
+| Component | Details |
+| :--- | :--- |
+| **Core Engine** | Vanilla HTML5, CSS3, and JavaScript (Zero dependencies) |
+| **AI Integration** | Google Gemini API support (inspired by **Gemini 4 Hydrogen**) |
+| **Media & Audio** | Custom noir visuals (`images/`) & spy soundtrack (`.mp3`) |
+| **Deployment & SEO** | Hosted on Vercel with `sitemap.xml` indexing |
+
+---
+
+## 📂 Repository Layout
 
 ```text
 alibi-in-60-seconds/
-├── images/                          # Custom game visuals, portraits & backdrops
-├── atlasaudio-spy-theme-617610.mp3  # Background spy theme audio
+├── images/                          # Detective & suspect artwork
+├── atlasaudio-spy-theme-617610.mp3  # Background interrogation soundtrack
 ├── index.html                       # Complete game UI, styling & logic
 ├── sitemap.xml                      # Search engine sitemap
 └── LICENSE                          # MIT License
@@ -43,28 +61,15 @@ alibi-in-60-seconds/
 
 ---
 
-## 🚀 How to Play Locally
-
-1. **Clone the repository**
-   ```bash
-   git clone [https://github.com/Ratnadip143/alibi-in-60-seconds.git](https://github.com/Ratnadip143/alibi-in-60-seconds.git)
-   cd alibi-in-60-seconds
-   ```
-
-2. **Launch the game**
-   Double-click `index.html` to open it directly in any modern browser (no build tools or server required).
-
----
-
 ## 📄 License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+Distributed under the **MIT License**. See [LICENSE](LICENSE) for full terms.
 
 ---
 
 <div align="center">
 
-Created by **Ratnadip Roy**
+Designed & built by **Ratnadip Roy** • Inspired by **Gemini 4 Hydrogen**
 
 [![GitHub](https://img.shields.io/badge/Ratnadip_Roy-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ratnadip143)
 
